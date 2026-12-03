@@ -9,12 +9,12 @@
 import json
 import sys
 
-# -I keeps the user's site packages and PYTHON variables out. Before Python
-# 3.11 it still puts the current directory first on the path, so a module of
-# the workspace, such as a lizard.py, could replace lizard's own; drop it.
-sys.path = [p for p in sys.path if p not in ("", ".")]
-# lizard 1.26.1 puts the directory of sys.argv[0] first on the path when it is
-# imported, and with -c that is "-c", whose directory is the workspace.
+# -I keeps the user's site packages and PYTHON variables out, and, from
+# Python 3.4 on, also keeps the current directory, the workspace, off the
+# path, so a module of the workspace, such as a lizard.py, cannot replace
+# lizard's own. lizard 1.26.1 puts the directory of sys.argv[0] first on the
+# path when it is imported, and with -c that is "-c", whose directory is the
+# workspace; clear it first.
 sys.argv = [""]
 
 import lizard  # noqa: E402
