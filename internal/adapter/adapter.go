@@ -65,7 +65,12 @@ func Run(ctx context.Context, cfg Config, stdin io.Reader, stdout, stderr io.Wri
 		python = "python3"
 	}
 	workspace := inv.GetWorkspace()
-	paths, err := trackedFiles(ctx, workspace)
+	if workspace == "" {
+		// Without a workspace, git and Python would run in the adapter's
+		// own directory and measure it.
+		return fmt.Errorf("the invocation %q names no workspace", inv.GetInvocation())
+	}
+	paths, err := regularFiles(ctx, workspace)
 	if err != nil {
 		return err
 	}
@@ -101,18 +106,22 @@ func readInvocation(stdin io.Reader) (*harnessv1alpha1.Invocation, error) {
 	return inv, nil
 }
 
-// trackedFiles returns the regular files of the workspace's commit, by their
+// regularFiles returns the regular files of the workspace's commit, by their
 // paths relative to it: the files that git tracks, without links and the
 // directories of other repositories, so that nothing outside the commit is
 // read. The runner commits the input tree in the workspace (decision 0247).
-func trackedFiles(ctx context.Context, workspace string) ([]string, error) {
+func regularFiles(ctx context.Context, workspace string) ([]string, error) {
 	cmd := exec.CommandContext(ctx, "git", "ls-files", "--stage", "-z")
 	cmd.Dir = workspace
+	var gitLog bytes.Buffer
+	cmd.Stderr = &gitLog
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("cannot list the files of the workspace: %w", err)
+		return nil, fmt.Errorf("cannot list the files of the workspace %q: %w: %s", workspace, err, strings.TrimSpace(gitLog.String()))
 	}
-	var paths []string
+	// Not nil: a commit with no regular file must reach measure.py as the
+	// JSON list [], not as null.
+	paths := []string{}
 	for _, entry := range strings.Split(string(out), "\x00") {
 		// An entry is "<mode> <object> <stage>\t<path>".
 		meta, path, ok := strings.Cut(entry, "\t")
@@ -128,16 +137,22 @@ func trackedFiles(ctx context.Context, workspace string) ([]string, error) {
 
 // measurement is what measure.py writes.
 type measurement struct {
-	Version string `json:"version"`
-	Files   []struct {
-		Path      string `json:"path"`
-		Functions []struct {
-			Name       string `json:"name"`
-			Line       int64  `json:"line"`
-			Complexity int64  `json:"complexity"`
-			Parameters int64  `json:"parameters"`
-		} `json:"functions"`
-	} `json:"files"`
+	Version string         `json:"version"`
+	Files   []fileMeasured `json:"files"`
+}
+
+// fileMeasured is a file that measure.py measured and its functions.
+type fileMeasured struct {
+	Path      string     `json:"path"`
+	Functions []function `json:"functions"`
+}
+
+// function is a function that lizard found, with the values of its metrics.
+type function struct {
+	Name       string `json:"name"`
+	Line       int64  `json:"line"`
+	Complexity int64  `json:"complexity"`
+	Parameters int64  `json:"parameters"`
 }
 
 // runLizard measures the files at paths of the workspace with measure.py.

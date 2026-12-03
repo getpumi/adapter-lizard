@@ -35,7 +35,7 @@ func workspace(t *testing.T, files map[string]string) (string, string) {
 	}
 	git(t, dir, "init", "--quiet")
 	git(t, dir, "add", "--all")
-	git(t, dir, "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "--quiet", "--message", "the files")
+	git(t, dir, "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "--quiet", "--allow-empty", "--message", "the files")
 	return dir, strings.TrimSpace(git(t, dir, "rev-parse", "HEAD^{tree}"))
 }
 

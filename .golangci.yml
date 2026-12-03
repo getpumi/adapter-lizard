@@ -56,6 +56,11 @@ linters:
         linters:
           - gosec
         text: G204
+      # The tests write fake Python programs, which must be executable.
+      - path: ^internal/adapter/adapter_test\.go$
+        linters:
+          - gosec
+        text: G306
       # The tests run git with the arguments each one needs to make a
       # workspace. No shell reads them.
       - path: ^internal/adapter/helpers_test\.go$
