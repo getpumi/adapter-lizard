@@ -29,7 +29,4 @@ The supported development environment is the repository's devcontainer, on Linux
 
 ## Facts
 
-- Cloud threads only: getpumi.dev is blocked, and proxy.golang.org answers for `getpumi.dev/pumi/api` and `getpumi.dev/pumi/conformance` with a pseudo-version, such as `https://proxy.golang.org/getpumi.dev/pumi/conformance/@v/5dbed71.info`.
-- Cloud threads only: the golangci-lint on the PATH is an older release; download the version pinned in `.devcontainer/install-tools.sh` and check its SHA-256 before running `make lint` or `make test`.
-- Cloud threads only: lizard is not installed. `python3 -m venv <dir>` and `<dir>/bin/pip install --require-hashes --only-binary :all: --no-deps -r .devcontainer/lizard/requirements.txt` install it from PyPI; put `<dir>/bin` first on the PATH before running `make test` (checked on 2026-12-03 with the container's Python 3.13).
 - lizard 1.26.1 (checked on 2026-12-03): importing the `lizard` module puts the directory of `sys.argv[0]` first on `sys.path`, and under `python3 -c` that is `-c`, whose directory is the current one, so a `pygments.py` in the workspace ran in place of Pygments. `measure.py` sets `sys.argv` to `[""]` before it imports lizard for that reason. `lizard` on the command line also reads files inside `.git` and does not list a file with no function in its CSV output.
