@@ -4,8 +4,9 @@
 # lizard and the packages it needs, pinned by version and by the SHA-256 that
 # PyPI publishes for each wheel (decision 0086). install-tools.sh installs them
 # with pip --require-hashes, which fails when a download does not match.
-lizard==1.26.1 \
-    --hash=sha256:344e2bfb1b41d31207223ba844fac1f84da80053edf901b3df4ee051b152d0f5
+lizard==1.26.2 \
+    --hash=sha256:0c479896a9042a016dbc6696532ccb14a4c9331be2378eb8bea5f1d2f0cef182 \
+    --hash=sha256:1ad9ea298b72957748e9bd866acabbe96a39341f16b60f3bcba71d8269777cc7
 pathspec==1.1.1 \
     --hash=sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189
 pygments==2.21.0 \
